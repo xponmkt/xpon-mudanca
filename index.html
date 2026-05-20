@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XP On — Lançamento Junho 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* ─── DS TOKENS ─────────────────────────── */
+:root{
+  --xp-primary:#0E1DAA;
+  --xp-cyan:#4DA4C7;
+  --xp-grad:linear-gradient(135deg,#4DA4C7 0%,#0E1DAA 100%);
+  --xp-grad-h:linear-gradient(90deg,#4DA4C7 0%,#0E1DAA 100%);
+
+  /* surfaces */
+  --xp-bg:#05081c;
+  --xp-surface:rgba(14,29,170,.09);
+  --xp-surface2:rgba(14,29,170,.16);
+  --xp-border:rgba(77,164,199,.18);
+  --xp-border2:rgba(77,164,199,.30);
+
+  /* text */
+  --xp-text:#EEF1FF;
+  --xp-muted:rgba(238,241,255,.48);
+  --xp-subtle:rgba(238,241,255,.28);
+
+  /* type */
+  --ff-display:'Space Mono',monospace;
+  --ff-body:'Space Grotesk',sans-serif;
+}
+
+html,body{height:100%;background:var(--xp-bg);color:var(--xp-text);font-family:var(--ff-body);overflow:hidden}
+
+/* ─── GRID TEXTURE ──────────────────────── */
+body::before{
+  content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    linear-gradient(rgba(77,164,199,.04) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(77,164,199,.04) 1px,transparent 1px);
+  background-size:40px 40px;
+}
+
+/* ─── SLIDE ENGINE ──────────────────────── */
+.deck{width:100vw;height:100vh;position:relative;overflow:hidden}
+.slide{
+  position:absolute;inset:0;z-index:1;
+  display:flex;flex-direction:column;
+  padding:48px 72px 84px;
+  opacity:0;pointer-events:none;
+  transition:opacity .38s ease,transform .38s ease;
+  transform:translateX(28px);
+}
+.slide.active{opacity:1;pointer-events:all;transform:translateX(0)}
+.slide.exit{opacity:0;transform:translateX(-28px);pointer-events:none}
+
+/* ─── PROGRESS ──────────────────────────── */
+#prog{position:fixed;top:0;left:0;height:3px;background:var(--xp-grad-h);transition:width .38s ease;z-index:200}
+
+/* ─── NAV ───────────────────────────────── */
+nav{
+  position:fixed;bottom:26px;left:50%;transform:translateX(-50%);
+  z-index:100;
+  background:rgba(5,8,28,.88);border:1px solid var(--xp-border);
+  border-radius:40px;padding:9px 20px;
+  display:flex;align-items:center;gap:16px;
+  backdrop-filter:blur(18px);
+}
+nav button{
+  background:none;border:none;cursor:pointer;
+  color:var(--xp-muted);font-family:var(--ff-display);font-size:14px;
+  padding:2px 8px;transition:color .18s;
+}
+nav button:hover{color:var(--xp-cyan)}
+.pips{display:flex;gap:5px;align-items:center}
+.pip{width:5px;height:5px;border-radius:50%;background:rgba(77,164,199,.25);cursor:pointer;transition:background .28s,width .28s}
+.pip.on{background:var(--xp-cyan);width:18px;border-radius:3px}
+.nav-n{font-family:var(--ff-display);font-size:10px;color:var(--xp-muted);min-width:40px;text-align:center;letter-spacing:.1em}
+
+/* ─── COMMON ATOMS ──────────────────────── */
+.eyebrow{
+  font-family:var(--ff-display);font-size:9px;font-weight:400;
+  letter-spacing:.24em;text-transform:uppercase;
+  color:var(--xp-cyan);margin-bottom:12px;
+}
+.rule{width:44px;height:3px;border-radius:2px;margin:14px 0 20px;background:var(--xp-grad-h)}
+h2{font-family:var(--ff-display);font-weight:700;line-height:1.08;font-size:clamp(24px,3.2vw,42px)}
+h3{font-family:var(--ff-body);font-weight:600;font-size:15px;margin-bottom:7px;line-height:1.3}
+p.lead{font-size:16px;line-height:1.72;color:var(--xp-muted);max-width:580px}
+p.sm{font-size:13px;line-height:1.65;color:var(--xp-muted)}
+
+.g{background:var(--xp-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.c-cyan{color:var(--xp-cyan)}
+
+.card{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:10px;padding:20px 18px;position:relative;overflow:hidden}
+.card-top::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--xp-grad-h)}
+
+.num{font-family:var(--ff-display);font-size:9px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:8px}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.22}}
+
+/* ─── SLIDE 1 · COVER ───────────────────── */
+#s1{justify-content:center}
+.logo-lockup{
+  font-family:var(--ff-display);font-size:10px;font-weight:700;
+  letter-spacing:.36em;color:var(--xp-cyan);
+  display:flex;align-items:center;gap:10px;margin-bottom:52px;
+}
+.logo-sym{
+  width:26px;height:26px;border-radius:4px;
+  background:var(--xp-grad);flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;font-weight:700;color:#fff;letter-spacing:0;
+}
+#s1 h1{font-family:var(--ff-display);font-size:clamp(48px,5.8vw,78px);font-weight:700;line-height:.97}
+#s1 .sub{display:block;font-family:var(--ff-body);font-size:.42em;color:var(--xp-muted);font-weight:300;margin-top:10px;letter-spacing:.04em}
+.pill{
+  margin-top:36px;display:inline-flex;align-items:center;gap:10px;
+  font-family:var(--ff-display);font-size:9px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--xp-muted);border:1px solid var(--xp-border);border-radius:40px;padding:8px 18px;
+}
+.dot-live{width:7px;height:7px;border-radius:50%;background:var(--xp-cyan);flex-shrink:0;animation:pulse 2s infinite}
+.rings{position:absolute;right:-80px;top:50%;transform:translateY(-50%);pointer-events:none;opacity:.45}
+
+/* ─── SLIDE 2 · CONTEXTO ────────────────── */
+#s2{justify-content:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.g2 .card h3{font-size:14px}
+.honest-box{
+  margin-top:14px;background:rgba(14,29,170,.14);
+  border:1px solid rgba(77,164,199,.26);border-radius:10px;padding:14px 18px;
+}
+.honest-box p{font-size:13px;font-style:italic;color:var(--xp-cyan);line-height:1.6}
+
+/* ─── SLIDE 3 · NOVO SITE ───────────────── */
+#s3{justify-content:center}
+.browser{background:rgba(8,13,42,.9);border:1px solid var(--xp-border);border-radius:12px;overflow:hidden;margin-top:16px}
+.b-bar{background:rgba(14,29,170,.18);border-bottom:1px solid var(--xp-border);padding:8px 14px;display:flex;align-items:center;gap:6px}
+.b-dot{width:8px;height:8px;border-radius:50%}
+.b-url{margin-left:8px;flex:1;background:rgba(14,29,170,.14);border:1px solid var(--xp-border);border-radius:5px;padding:3px 10px;font-family:var(--ff-display);font-size:9px;color:var(--xp-muted);letter-spacing:.06em}
+.b-body{padding:18px 22px}
+.b-hero h4{font-family:var(--ff-display);font-size:16px;font-weight:700;margin-bottom:5px}
+.b-hero p{font-size:11px;color:var(--xp-muted)}
+.b-btns{display:flex;gap:8px;margin-top:12px;margin-bottom:16px}
+.btn-p{background:var(--xp-primary);color:#fff;border:none;font-family:var(--ff-display);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;padding:7px 16px;border-radius:5px;cursor:pointer}
+.btn-s{background:transparent;color:var(--xp-cyan);border:1px solid var(--xp-border);font-family:var(--ff-display);font-size:9px;letter-spacing:.14em;text-transform:uppercase;padding:7px 16px;border-radius:5px;cursor:pointer}
+.eixos-4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.em{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:7px;padding:10px}
+.em .el{font-size:14px;margin-bottom:5px}
+.em h5{font-size:10px;font-weight:600;margin-bottom:3px}
+.em p{font-size:9px;color:var(--xp-muted)}
+.stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+.sm-stat{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:7px;padding:8px;text-align:center}
+.sm-stat .v{font-family:var(--ff-display);font-size:15px;font-weight:700;background:var(--xp-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sm-stat .l{font-size:9px;color:var(--xp-muted);margin-top:2px}
+
+/* ─── SLIDE 4 · LP DOS EIXOS ────────────── */
+#s4{justify-content:center}
+.lp-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:16px}
+.lp-card{border:1px solid var(--xp-border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.lp-h{padding:14px 16px;background:rgba(14,29,170,.20);border-bottom:1px solid var(--xp-border)}
+.lp-h .etag{font-family:var(--ff-display);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:4px}
+.lp-h h3{font-size:14px}
+.lp-h .tagline{font-size:10px;color:var(--xp-muted);margin-top:3px;font-style:italic}
+.lp-b{padding:14px 16px;flex:1}
+.feat{list-style:none}
+.feat li{font-size:11px;color:var(--xp-muted);padding:4px 0;border-bottom:1px solid rgba(77,164,199,.07);display:flex;align-items:center;gap:6px}
+.feat li::before{content:'';flex-shrink:0;width:4px;height:4px;border-radius:50%;background:var(--xp-cyan)}
+.feat li:last-child{border-bottom:none}
+.lp-foot{padding:10px 16px;border-top:1px solid var(--xp-border);background:rgba(14,29,170,.08)}
+.lp-foot p{font-family:var(--ff-display);font-size:8px;letter-spacing:.12em;color:var(--xp-muted)}
+.lp-foot .parceiros{color:var(--xp-cyan)}
+.machine-box{
+  margin-top:14px;
+  display:grid;grid-template-columns:repeat(4,1fr);gap:10px;
+}
+.mf{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:8px;padding:10px;text-align:center}
+.mf span{display:block;font-size:16px;margin-bottom:4px}
+.mf p{font-size:10px;color:var(--xp-muted)}
+
+/* ─── SLIDE 5 · COMERCIAL XP ────────────── */
+#s5{justify-content:center}
+.cx-top{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px}
+.cx-seg{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:10px;padding:18px;position:relative;overflow:hidden}
+.cx-seg::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--xp-grad-h)}
+.cx-seg .st{font-family:var(--ff-display);font-size:8px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:8px}
+.cx-seg h3{font-size:16px;margin-bottom:10px}
+.cx-seg .team{display:flex;gap:8px;margin-bottom:10px}
+.avatar{background:var(--xp-surface2);border:1px solid var(--xp-border2);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600}
+.tools-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.tp{font-family:var(--ff-display);font-size:8px;letter-spacing:.1em;padding:3px 8px;border-radius:20px;border:1px solid var(--xp-border);color:var(--xp-muted)}
+.fases-row{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.fase{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:8px;padding:14px}
+.fase .fn{font-family:var(--ff-display);font-size:8px;font-weight:700;letter-spacing:.2em;color:var(--xp-cyan);text-transform:uppercase;margin-bottom:6px}
+.fase h3{font-size:13px;margin-bottom:5px}
+.fase p{font-size:11px;color:var(--xp-muted);line-height:1.55}
+.gap-quote{
+  margin-top:14px;
+  background:rgba(14,29,170,.14);border:1px solid rgba(77,164,199,.28);
+  border-radius:8px;padding:12px 18px;
+  font-size:12px;font-style:italic;color:var(--xp-cyan);line-height:1.6;
+}
+
+/* ─── SLIDE 6 · COMERCIAL em AÇÃO ──────── */
+#s6{justify-content:center}
+.funil-org{display:flex;flex-direction:column;gap:0;margin-top:16px}
+.org-top{display:flex;justify-content:center;gap:12px}
+.on{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:9px;padding:11px 14px;text-align:center;min-width:130px}
+.on.hl{border-color:rgba(77,164,199,.5)}
+.on .role{font-family:var(--ff-display);font-size:7px;letter-spacing:.18em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:3px}
+.on .name{font-size:13px;font-weight:600}
+.on .note{font-size:9px;color:var(--xp-muted);margin-top:2px}
+.arrow-row{display:flex;justify-content:center;padding:6px 0;color:var(--xp-cyan);font-size:12px;align-items:center;gap:8px}
+.arrow-label{font-family:var(--ff-display);font-size:8px;letter-spacing:.14em;color:var(--xp-muted);text-transform:uppercase}
+.team-4{display:flex;justify-content:center;gap:10px}
+.tn{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:9px;padding:10px 12px;text-align:center;min-width:110px}
+.tn .seg{font-family:var(--ff-display);font-size:7px;letter-spacing:.14em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:3px}
+.tn .name{font-size:13px;font-weight:600}
+.tn .loc{font-size:9px;color:var(--xp-muted);margin-top:2px}
+.etapas-5{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:16px;border:1px solid var(--xp-border);border-radius:10px;overflow:hidden}
+.et{padding:13px 11px;background:var(--xp-surface);border-right:1px solid var(--xp-border)}
+.et:last-child{border-right:none}
+.et .en{font-family:var(--ff-display);font-size:8px;letter-spacing:.2em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:5px}
+.et h3{font-size:12px;margin-bottom:4px}
+.et p{font-size:10px;color:var(--xp-muted);line-height:1.5}
+
+/* ─── SLIDE 7 · HUB XP On ──────────────── */
+#s7{justify-content:center}
+.hub9{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.hc{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:9px;padding:14px 14px;position:relative;overflow:hidden}
+.hc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--xp-grad-h)}
+.hc .hn{font-family:var(--ff-display);font-size:20px;font-weight:700;background:var(--xp-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1;margin-bottom:6px}
+.hc h3{font-size:13px;margin-bottom:4px}
+.hc p{font-size:11px;color:var(--xp-muted);line-height:1.5}
+.hub-url{font-family:var(--ff-display);font-size:8px;letter-spacing:.1em;color:rgba(77,164,199,.5);margin-top:5px}
+
+/* ─── SLIDE 8 · INTELIGÊNCIA ────────────── */
+#s8{justify-content:center}
+.intel-grid{display:grid;grid-template-columns:1fr 1.6fr;gap:22px;margin-top:16px}
+.kpi-stack{display:flex;flex-direction:column;gap:11px}
+.kpi{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:9px;padding:14px 16px}
+.kpi .v{font-family:var(--ff-display);font-size:30px;font-weight:700;background:var(--xp-grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.kpi .l{font-size:11px;color:var(--xp-muted);margin-top:3px}
+.pipe-card{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:9px;padding:18px}
+.pipe-card .pt{font-family:var(--ff-display);font-size:8px;letter-spacing:.18em;text-transform:uppercase;color:var(--xp-muted);margin-bottom:14px}
+.stage{display:flex;align-items:center;gap:9px;margin-bottom:9px}
+.sn{font-size:10px;color:var(--xp-muted);width:95px;flex-shrink:0}
+.sb{flex:1;height:5px;background:rgba(14,29,170,.3);border-radius:3px;overflow:hidden}
+.sf{height:100%;border-radius:3px;background:var(--xp-grad-h)}
+.sp{font-family:var(--ff-display);font-size:10px;color:var(--xp-cyan);width:28px;text-align:right;flex-shrink:0}
+.tech-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.tech{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:7px;padding:8px;text-align:center;font-family:var(--ff-display);font-size:9px;letter-spacing:.08em;color:var(--xp-muted)}
+.tech span{display:block;font-size:13px;margin-bottom:3px}
+
+/* ─── SLIDE 9 · O QUE MUDA ──────────────── */
+#s9{justify-content:center}
+.change4{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;margin-top:16px}
+.ci{background:var(--xp-surface);border:1px solid var(--xp-border);border-radius:10px;padding:18px;text-align:center}
+.ci .ico{font-size:22px;margin-bottom:9px}
+.ci h3{font-size:13px;margin-bottom:7px}
+.ci p{font-size:11px;color:var(--xp-muted);line-height:1.58}
+.banner{margin-top:14px;background:rgba(14,29,170,.14);border:1px solid rgba(77,164,199,.28);border-radius:9px;padding:14px 22px;text-align:center}
+.banner p{font-size:13px;color:var(--xp-muted)}
+.banner strong{color:var(--xp-cyan)}
+
+/* ─── SLIDE 10 · TIMELINE ───────────────── */
+#s10{justify-content:center}
+.tl{margin-top:18px;position:relative;padding-left:44px}
+.tl-spine{position:absolute;left:14px;top:6px;bottom:6px;width:2px;background:var(--xp-grad);border-radius:2px}
+.tli{position:relative;margin-bottom:20px}
+.tld{position:absolute;left:-38px;top:2px;width:16px;height:16px;border-radius:50%;background:var(--xp-bg);border:2px solid var(--xp-primary)}
+.tld.done{background:var(--xp-primary)}
+.tld.now{background:var(--xp-cyan);border-color:var(--xp-cyan);animation:pulse 1.6s infinite}
+.tl-when{font-family:var(--ff-display);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--xp-cyan);margin-bottom:4px}
+.tli h3{font-size:14px;margin-bottom:3px}
+.tli p{font-size:12px;color:var(--xp-muted);line-height:1.55;max-width:700px}
+
+/* ─── SLIDE 11 · FIM ────────────────────── */
+#s11{justify-content:center}
+#s11 .big{font-family:var(--ff-display);font-weight:700;font-size:clamp(44px,5.6vw,74px);line-height:.95;margin-bottom:26px}
+#s11 .sig{margin-top:44px;font-family:var(--ff-display);font-size:9px;letter-spacing:.3em;text-transform:uppercase;color:var(--xp-muted)}
+</style>
+</head>
+<body>
+
+<div id="prog"></div>
+<div class="deck" id="deck">
+
+<!-- ══════════ S1 · COVER ══════════ -->
+<section class="slide active" id="s1">
+  <svg class="rings" width="460" height="460" viewBox="0 0 460 460">
+    <circle cx="230" cy="230" r="210" fill="none" stroke="rgba(77,164,199,.12)" stroke-width="1"/>
+    <circle cx="230" cy="230" r="165" fill="none" stroke="rgba(14,29,170,.22)" stroke-width="1"/>
+    <circle cx="230" cy="230" r="115" fill="none" stroke="rgba(77,164,199,.10)" stroke-width="1"/>
+    <circle cx="230" cy="230" r="64" fill="rgba(14,29,170,.18)" stroke="rgba(77,164,199,.38)" stroke-width="1.5"/>
+    <text x="230" y="237" text-anchor="middle" font-family="'Space Mono'" font-size="14" font-weight="700" fill="rgba(77,164,199,.75)">XP On</text>
+  </svg>
+
+  <div class="logo-lockup"><div class="logo-sym">XP</div>XP On</div>
+
+  <div class="eyebrow">Apresentação estratégica · Junho 2026</div>
+  <h1 style="font-family:var(--ff-display);font-size:clamp(48px,5.8vw,78px);font-weight:700;line-height:.97">
+    Uma nova era<br>
+    <span class="g">começa agora.</span>
+    <span class="sub">Intelligent Collaboration Services</span>
+  </h1>
+  <div class="rule"></div>
+  <p class="lead">Nova sede. Nova postura. Nova ferramentaria.<br>Uma mudança real de cultura e método comercial.</p>
+  <div class="pill">
+    <span class="dot-live"></span>
+    LANÇAMENTO · INÍCIO DE JUNHO 2026
+  </div>
+</section>
+
+<!-- ══════════ S2 · CONTEXTO ══════════ -->
+<section class="slide" id="s2">
+  <div class="eyebrow">O momento</div>
+  <h2>Por que agora?</h2>
+  <div class="rule"></div>
+  <div class="g2">
+    <div class="card card-top">
+      <div class="num">01 — Sede</div>
+      <h3>Nova sede</h3>
+      <p class="sm">A mudança de escritório sinaliza fisicamente o novo momento da XP On — mais estruturada, mais intencional, com operação mais eficiente e presença da diretoria no dia a dia.</p>
+    </div>
+    <div class="card card-top">
+      <div class="num">02 — Direção</div>
+      <h3>Redirecionamento estratégico</h3>
+      <p class="sm">Aguinaldo, Jamilla e Amanda mais próximos do comercial. Olhar mais atento a processos, métricas e resultado. Gestão ativa, não apenas supervisão.</p>
+    </div>
+    <div class="card card-top">
+      <div class="num">03 — Processo</div>
+      <h3>Implementação de métodos</h3>
+      <p class="sm">Rotinas, playbooks e ferramentaria que deixam de ser promessa e passam a ser prática — documentada, monitorada e refinada com base em dados reais de cada account.</p>
+    </div>
+    <div class="card card-top">
+      <div class="num">04 — Comercial</div>
+      <h3>Nova postura comercial</h3>
+      <p class="sm">Prospecção ativa, pipeline visível, acompanhamento estruturado. Privado e público com modelos, ferramentas e ritmos distintos — nada misturado.</p>
+    </div>
+  </div>
+  <div class="honest-box">
+    <p>"A XP On tem produto bom e market fit estabelecido. O gap não é de produto. É de processo comercial."</p>
+  </div>
+</section>
+
+<!-- ══════════ S3 · NOVO SITE ══════════ -->
+<section class="slide" id="s3">
+  <div class="eyebrow">Presença digital</div>
+  <h2>Novo site XP On</h2>
+  <div class="rule"></div>
+  <p class="sm" style="margin-bottom:12px">Nova abordagem — não só portfólio, mas ponto de entrada do ecossistema comercial. Arquitetura de 4 eixos, cases reais, clientes nomeados e CTAs rastreados.</p>
+  <div class="browser">
+    <div class="b-bar">
+      <div class="b-dot" style="background:#ff5f57"></div>
+      <div class="b-dot" style="background:#ffbd2e"></div>
+      <div class="b-dot" style="background:#28ca42"></div>
+      <div class="b-url">xpon.com.br · Intelligent Collaboration Services</div>
+    </div>
+    <div class="b-body">
+      <div class="b-hero">
+        <h4>Tecnologia que conecta, protege e potencializa.</h4>
+        <p>Quatro eixos. Uma arquitetura. Diagnóstico real, implantação certificada e acompanhamento contínuo para empresas que precisam funcionar.</p>
+        <div class="b-btns">
+          <button class="btn-p">Falar com especialista</button>
+          <button class="btn-s">Conhecer os eixos</button>
+        </div>
+      </div>
+      <div class="eixos-4">
+        <div class="em"><div class="el">🤝</div><h5>Colaboração</h5><p>Zoom · HP|Poly · Logitech · Yealink · AudioCodes</p></div>
+        <div class="em"><div class="el">🔒</div><h5>Cibersegurança</h5><p>Kaspersky · Fortinet · Palo Alto · e-Safer</p></div>
+        <div class="em"><div class="el">⚙️</div><h5>Infra & Redes</h5><p>Cisco · Nutanix · Scale · Intelbras · Data Center</p></div>
+        <div class="em"><div class="el">🛠</div><h5>Serviços</h5><p>Suporte · Treinamentos · Eventos · e-SOC XP On</p></div>
+      </div>
+      <div class="stats4">
+        <div class="sm-stat"><div class="v">250k+</div><div class="l">Licenças Zoom</div></div>
+        <div class="sm-stat"><div class="v">10+</div><div class="l">Anos atuação</div></div>
+        <div class="sm-stat"><div class="v">500+</div><div class="l">Projetos entregues</div></div>
+        <div class="sm-stat"><div class="v">Zoom</div><div class="l">Platinum Partner</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ S4 · LP DOS EIXOS ══════════ -->
+<section class="slide" id="s4">
+  <div class="eyebrow">Ferramenta de prospecção</div>
+  <h2>Landing pages dos eixos</h2>
+  <div class="rule"></div>
+  <p class="sm" style="margin-bottom:12px">Ao invés de apresentações estáticas, cada eixo tem uma página dinâmica completa — diagnóstico gratuito, parceiros detalhados, formulário de conversão e rastreamento integrado.</p>
+  <div class="lp-3">
+    <div class="lp-card">
+      <div class="lp-h">
+        <div class="etag">Eixo 01</div>
+        <h3>Colaboração</h3>
+        <div class="tagline">Intelligent Collaboration Services</div>
+      </div>
+      <div class="lp-b">
+        <ul class="feat">
+          <li>Zoom · HP Poly · Logitech · Yealink · AudioCodes</li>
+          <li>Arquitetura em 4 camadas (usuário → sala → rede → gestão)</li>
+          <li>6 serviços: diagnóstico, implantação, integração, treinamento, suporte, modernização</li>
+          <li>Formulário com 7 opções de interesse + retorno 1 dia útil</li>
+        </ul>
+      </div>
+      <div class="lp-foot"><p class="parceiros">5 fabricantes líderes · 4 camadas de arquitetura</p></div>
+    </div>
+    <div class="lp-card">
+      <div class="lp-h">
+        <div class="etag">Eixo 02</div>
+        <h3>Cibersegurança</h3>
+        <div class="tagline">Proteção inteligente, integrada e escalável</div>
+      </div>
+      <div class="lp-b">
+        <ul class="feat">
+          <li>Kaspersky · Fortinet · Palo Alto Networks · e-Safer</li>
+          <li>De endpoints à nuvem, prevenção e resposta contínuas</li>
+          <li>LGPD e ISO 27001 como critérios de entrega</li>
+          <li>e-SOC XP On — monitoramento gerenciado</li>
+        </ul>
+      </div>
+      <div class="lp-foot"><p class="parceiros">4 parceiros · LGPD + ISO 27001</p></div>
+    </div>
+    <div class="lp-card">
+      <div class="lp-h">
+        <div class="etag">Eixo 03</div>
+        <h3>Infraestrutura & Redes</h3>
+        <div class="tagline">Conectividade inteligente e escalável</div>
+      </div>
+      <div class="lp-b">
+        <ul class="feat">
+          <li>Trusted Data Center · Cisco · Intelbras · Xfusion</li>
+          <li>Nutanix / Scale — ambientes hiperconvergentes</li>
+          <li>A base tecnológica que sustenta colaboração e segurança</li>
+          <li>Redes, data centers e continuidade de negócios</li>
+        </ul>
+      </div>
+      <div class="lp-foot"><p class="parceiros">Capacidade de execução nacional</p></div>
+    </div>
+  </div>
+  <div class="machine-box">
+    <div class="mf"><span>📊</span><p>Rastreamento de CTAs</p></div>
+    <div class="mf"><span>💬</span><p>WhatsApp monitorado</p></div>
+    <div class="mf"><span>🗄</span><p>Supabase — banco de leads</p></div>
+    <div class="mf"><span>📬</span><p>Formulário com conversão</p></div>
+  </div>
+</section>
+
+<!-- ══════════ S5 · PLANO COMERCIAL ══════════ -->
+<section class="slide" id="s5">
+  <div class="eyebrow">Plano comercial 2026</div>
+  <h2>Dois mundos. Dois modelos.</h2>
+  <div class="rule"></div>
+  <div class="cx-top">
+    <div class="cx-seg">
+      <div class="st">🏢 Setor Privado · São Paulo</div>
+      <h3>Rodrigo + Herik</h3>
+      <div class="team">
+        <div class="avatar">Rodrigo</div>
+        <div class="avatar">Herik</div>
+      </div>
+      <p class="sm">Ciclo consultivo, ticket médio-alto, decisão por CTO/CIO. Carteira XP Privada + prospecção ativa. PMEs 100–500 func. — Financeiro, Saúde, Indústria.</p>
+      <div class="tools-pills">
+        <span class="tp">Apollo</span><span class="tp">Asana</span><span class="tp">CIGAM</span>
+      </div>
+    </div>
+    <div class="cx-seg">
+      <div class="st">🏛️ Setor Público · Nacional</div>
+      <h3>Andreia Naves + Luiz Gomes</h3>
+      <div class="team">
+        <div class="avatar">Andreia</div>
+        <div class="avatar">Luiz</div>
+      </div>
+      <p class="sm">Ciclo longo, entrada por licitação ou relacionamento institucional. Federais, estaduais, autarquias, prefeituras. Network + editais + proposições nos órgãos.</p>
+      <div class="tools-pills">
+        <span class="tp">CIGAM</span><span class="tp">Ferramenta licitação</span>
+      </div>
+    </div>
+  </div>
+  <div class="fases-row">
+    <div class="fase">
+      <div class="fn">Fase 1 · Semanas 1–2</div>
+      <h3>Diagnóstico individual</h3>
+      <p>1:1 com cada account: carteira ativa, contas estratégicas, segmentos, dores operacionais e baseline de meta real.</p>
+    </div>
+    <div class="fase">
+      <div class="fn">Fase 2 · Q2</div>
+      <h3>Playbooks por segmento</h3>
+      <p>Pipeline visível no privado. Ferramentaria de mapeamento de licitações. Playbooks diferenciados por eixo e segmento.</p>
+    </div>
+    <div class="fase">
+      <div class="fn">Fase 3 · Contínuo</div>
+      <h3>Rotinas e KPIs</h3>
+      <p>Cadência de reuniões diretoria × accounts. Metas co-construídas com o time. Ritmo de prospecção estruturado e acompanhado.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ S6 · COMERCIAL em AÇÃO ══════════ -->
+<section class="slide" id="s6">
+  <div class="eyebrow">Operação comercial</div>
+  <h2>Comercial XP On — Funil de leads</h2>
+  <div class="rule"></div>
+  <div class="funil-org">
+    <div class="org-top">
+      <div class="on">
+        <div class="role">CEO & Fundador</div>
+        <div class="name">Aguinaldo Barbosa</div>
+      </div>
+      <div class="on">
+        <div class="role">Conselheira Financeira</div>
+        <div class="name">Jamilla Vital</div>
+      </div>
+      <div class="on">
+        <div class="role">Conselheira de Marketing</div>
+        <div class="name">Amanda Vital</div>
+      </div>
+    </div>
+    <div class="arrow-row">
+      <span class="arrow-label">MKT gera e indica leads para</span>
+      <span>↓</span>
+    </div>
+    <div class="org-top">
+      <div class="on hl">
+        <div class="role">Diretora de Relacionamento</div>
+        <div class="name">Natalia</div>
+        <div class="note">Recebe, edita e distribui leads</div>
+      </div>
+    </div>
+    <div class="arrow-row"><span>↓</span></div>
+    <div class="team-4">
+      <div class="tn"><div class="seg">Privado · SP</div><div class="name">Rodrigo</div></div>
+      <div class="tn"><div class="seg">Privado · SP</div><div class="name">Herik</div></div>
+      <div class="tn"><div class="seg">Público · Nacional</div><div class="name">Andreia Naves</div></div>
+      <div class="tn"><div class="seg">Público · Nacional</div><div class="name">Luiz Gomes</div></div>
+    </div>
+  </div>
+  <div class="etapas-5">
+    <div class="et"><div class="en">01</div><h3>Novo Lead</h3><p>LP captura e registra no Supabase. Natalia recebe alerta.</p></div>
+    <div class="et"><div class="en">02</div><h3>Qualificado</h3><p>Diagnóstico 1:1. Diretoria envolvida. Lead distribuído ao account.</p></div>
+    <div class="et"><div class="en">03</div><h3>Em Negociação</h3><p>LP do eixo enviada. Portfolio dinâmico personalizado.</p></div>
+    <div class="et"><div class="en">04</div><h3>Prop. Enviada</h3><p>CIGAM gera proposta. Pipeline visível no portal.</p></div>
+    <div class="et"><div class="en">05</div><h3>Ganho / Perdido</h3><p>Histórico completo registrado. Aprendizado para próximo ciclo.</p></div>
+  </div>
+</section>
+
+<!-- ══════════ S7 · HUB XP On ══════════ -->
+<section class="slide" id="s7">
+  <div class="eyebrow">Ferramentaria interna</div>
+  <h2>HUB XP On — Central estratégica</h2>
+  <div class="rule"></div>
+  <p class="sm" style="margin-bottom:6px">9 painéis interativos. KPIs, pipeline, marketing, inteligência comercial, BI da carteira Zoom e identidade visual — tudo centralizado para equipe e diretoria.</p>
+  <div class="hub9">
+    <div class="hc">
+      <div class="hn">01</div>
+      <h3>Performance · KPIs 2026</h3>
+      <p>16 eventos mapeados — 12 webinars e 4 presenciais. Metas, calendário e status em tempo real.</p>
+      <div class="hub-url">hub-xpon.netlify.app/xpon_kpis</div>
+    </div>
+    <div class="hc">
+      <div class="hn">02</div>
+      <h3>Planejamento de Marketing</h3>
+      <p>Mídias sociais, orçamento R$30k, mídia paga, newsletter e campanhas Q1–Q4.</p>
+      <div class="hub-url">/xpon_marketing</div>
+    </div>
+    <div class="hc">
+      <div class="hn">03</div>
+      <h3>Gestão Comercial</h3>
+      <p>Fluxo B2B completo, detalhamento por nicho e modelo MSP de recorrência.</p>
+      <div class="hub-url">/xpon_gestao</div>
+    </div>
+    <div class="hc">
+      <div class="hn">04</div>
+      <h3>CRM Kanban · Pipeline</h3>
+      <p>Drag-and-drop, 6 etapas do funil, leads pré-carregados e integração Google Sheets.</p>
+      <div class="hub-url">/xpon_crm</div>
+    </div>
+    <div class="hc">
+      <div class="hn">05</div>
+      <h3>Inteligência Comercial</h3>
+      <p>ICPs por segmento, portfólio por eixo, concorrentes e respostas a objeções.</p>
+      <div class="hub-url">/xpon_inteligencia</div>
+    </div>
+    <div class="hc">
+      <div class="hn">06</div>
+      <h3>Mídias Sociais</h3>
+      <p>LinkedIn e Instagram, pauta editorial, personas ICP e estrutura de conteúdo.</p>
+      <div class="hub-url">/xpon_midias</div>
+    </div>
+    <div class="hc">
+      <div class="hn">07</div>
+      <h3>Visão Geral Estratégica</h3>
+      <p>4 eixos, modelo de negócio, jornada do cliente e crescimento por ecossistema.</p>
+      <div class="hub-url">/xpon_visao</div>
+    </div>
+    <div class="hc">
+      <div class="hn">08</div>
+      <h3>BI · Carteira Zoom</h3>
+      <p>169 clientes mapeados — portfólio, renovações, vencimentos e análise comercial.</p>
+      <div class="hub-url">/bi_xpon_clientes</div>
+    </div>
+    <div class="hc">
+      <div class="hn">09</div>
+      <h3>Identidade Visual</h3>
+      <p>Logos SVG, paleta oficial #0E1DAA, gradiente e tipografia do Design System v1.0.</p>
+      <div class="hub-url">/xpon_visao#identidade</div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ S8 · DADOS E PIPELINE ══════════ -->
+<section class="slide" id="s8">
+  <div class="eyebrow">Inteligência de dados</div>
+  <h2>Visibilidade total do funil</h2>
+  <div class="rule"></div>
+  <div class="intel-grid">
+    <div class="kpi-stack">
+      <div class="kpi"><div class="v">169</div><div class="l">clientes Zoom mapeados no BI</div></div>
+      <div class="kpi"><div class="v">500+</div><div class="l">projetos entregues — cases reais no site</div></div>
+      <div class="kpi"><div class="v">4×</div><div class="l">pontos de entrada para novos leads (LPs + site)</div></div>
+    </div>
+    <div>
+      <div class="pipe-card">
+        <div class="pt">Pipeline CRM Kanban · 6 etapas · Supabase + Google Sheets</div>
+        <div class="stage"><span class="sn">Novo Lead</span><div class="sb"><div class="sf" style="width:88%"></div></div><span class="sp">88%</span></div>
+        <div class="stage"><span class="sn">Qualificado</span><div class="sb"><div class="sf" style="width:64%"></div></div><span class="sp">64%</span></div>
+        <div class="stage"><span class="sn">Em Negociação</span><div class="sb"><div class="sf" style="width:46%"></div></div><span class="sp">46%</span></div>
+        <div class="stage"><span class="sn">Prop. Enviada</span><div class="sb"><div class="sf" style="width:32%"></div></div><span class="sp">32%</span></div>
+        <div class="stage"><span class="sn">Ganho</span><div class="sb"><div class="sf" style="width:20%"></div></div><span class="sp">20%</span></div>
+      </div>
+      <div class="tech-row">
+        <div class="tech"><span>🗄</span>Supabase</div>
+        <div class="tech"><span>📊</span>Google Sheets</div>
+        <div class="tech"><span>🏗</span>CIGAM ERP</div>
+        <div class="tech"><span>🔍</span>Apollo</div>
+        <div class="tech"><span>✅</span>Asana</div>
+        <div class="tech"><span>💬</span>WhatsApp API</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ S9 · O QUE MUDA ══════════ -->
+<section class="slide" id="s9">
+  <div class="eyebrow">Proposta de valor</div>
+  <h2>O que muda na prática</h2>
+  <div class="rule"></div>
+  <div class="change4">
+    <div class="ci"><div class="ico">🎯</div><h3>Mais Precisão</h3><p>Leads com histórico, contexto e score. Abordagem baseada em dados, não em achismo.</p></div>
+    <div class="ci"><div class="ico">⚡</div><h3>Mais Velocidade</h3><p>Pipeline visível. LP enviada em segundos. Follow-up automático via Supabase + WhatsApp.</p></div>
+    <div class="ci"><div class="ico">🤝</div><h3>Mais Integração</h3><p>Diretoria, Natalia, accounts e marketing alinhados em uma única visão do funil.</p></div>
+    <div class="ci"><div class="ico">📊</div><h3>Mais Previsibilidade</h3><p>Forecast real no HUB. 169 clientes Zoom mapeados. Decisões com dados verificáveis.</p></div>
+  </div>
+  <div class="banner">
+    <p><strong>Objetivo central:</strong> ampliar prospecção, aumentar conversão e fortalecer relação com clientes antigos, ativos e novos — com método, ferramentaria e diretoria integrados nos 4 eixos.</p>
+  </div>
+</section>
+
+<!-- ══════════ S10 · TIMELINE ══════════ -->
+<section class="slide" id="s10">
+  <div class="eyebrow">Cronograma</div>
+  <h2>Plano de lançamento</h2>
+  <div class="rule"></div>
+  <div class="tl">
+    <div class="tl-spine"></div>
+    <div class="tli">
+      <div class="tld done"></div>
+      <div class="tl-when">Abril — Maio 2026 · Concluído ✓</div>
+      <h3>Construção completa da ferramentaria</h3>
+      <p>Novo site institucional, Design System v1.0, HUB XP On com 9 painéis, Portal Comercial em Ação, Plano Comercial 2026, 3 Landing Pages dos eixos (Colaboração, Ciberseg., Infra), integração Supabase + Google Sheets + CIGAM.</p>
+    </div>
+    <div class="tli">
+      <div class="tld now"></div>
+      <div class="tl-when">Maio 20 — 31 · Agora</div>
+      <h3>Alinhamento interno e treinamento</h3>
+      <p>1:1 de diagnóstico com Rodrigo, Herik, Andreia e Luiz. Definição de metas co-construídas. Treinamento nas ferramentas. Papéis e responsabilidades no novo fluxo.</p>
+    </div>
+    <div class="tli">
+      <div class="tld"></div>
+      <div class="tl-when">Início de Junho 2026</div>
+      <h3>🚀 Lançamento oficial — Nova XP On</h3>
+      <p>Inauguração da nova sede + apresentação pública do novo posicionamento, ferramentaria e cultura comercial da XP On. Nova era, nova postura.</p>
+    </div>
+    <div class="tli">
+      <div class="tld"></div>
+      <div class="tl-when">Junho — Q3 2026</div>
+      <h3>Operação plena e primeiros KPIs</h3>
+      <p>Funil rodando com dados reais. Playbooks em produção. Revisões quinzenais com diretoria. Primeiros resultados verificáveis — não projetados.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════ S11 · FIM ══════════ -->
+<section class="slide" id="s11">
+  <svg class="rings" width="420" height="420" viewBox="0 0 420 420">
+    <circle cx="210" cy="210" r="190" fill="none" stroke="rgba(77,164,199,.10)" stroke-width="1"/>
+    <circle cx="210" cy="210" r="145" fill="none" stroke="rgba(14,29,170,.20)" stroke-width="1"/>
+    <circle cx="210" cy="210" r="95" fill="rgba(14,29,170,.14)" stroke="rgba(77,164,199,.34)" stroke-width="1.5"/>
+  </svg>
+
+  <div class="eyebrow">Novo capítulo</div>
+  <div class="big">
+    <div>Mudança</div>
+    <div class="g">de cultura,</div>
+    <div class="c-cyan">de verdade.</div>
+  </div>
+  <p class="lead">
+    Não é só site novo ou escritório novo.<br>
+    É uma nova forma de operar, de prospectar,<br>
+    de se relacionar e de crescer com inteligência.
+  </p>
+  <div class="rule" style="margin-top:28px"></div>
+  <p class="sm">
+    Pé na areia. Olho no dashboard.<br>
+    <span class="c-cyan">Todo mundo remando pro mesmo lado.</span>
+  </p>
+  <div class="sig">XP On · Intelligent Collaboration Services · 2026</div>
+</section>
+
+</div><!-- /deck -->
+
+<nav>
+  <button onclick="go(-1)">←</button>
+  <div class="pips" id="pips"></div>
+  <button onclick="go(1)">→</button>
+  <span class="nav-n" id="cnt">1 / 11</span>
+</nav>
+
+<script>
+const slides=document.querySelectorAll('.slide');
+const total=slides.length;let cur=0;
+const pE=document.getElementById('pips');
+const cE=document.getElementById('cnt');
+const pG=document.getElementById('prog');
+for(let i=0;i<total;i++){const p=document.createElement('div');p.className='pip'+(i===0?' on':'');p.onclick=()=>goTo(i);pE.appendChild(p);}
+function goTo(n){
+  slides[cur].classList.add('exit');slides[cur].classList.remove('active');
+  const prev=cur;cur=Math.max(0,Math.min(total-1,n));
+  setTimeout(()=>slides[prev].classList.remove('exit'),400);
+  slides[cur].classList.add('active');slides[cur].classList.remove('exit');
+  document.querySelectorAll('.pip').forEach((p,i)=>p.classList.toggle('on',i===cur));
+  cE.textContent=(cur+1)+' / '+total;
+  pG.style.width=((cur+1)/total*100)+'%';
+}
+function go(d){goTo(cur+d)}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key===' ')go(1);if(e.key==='ArrowLeft')go(-1);});
+let ts=0;document.addEventListener('touchstart',e=>ts=e.changedTouches[0].clientX);
+document.addEventListener('touchend',e=>{const dx=ts-e.changedTouches[0].clientX;if(Math.abs(dx)>50)go(dx>0?1:-1);});
+pG.style.width=(1/total*100)+'%';
+</script>
+</body>
+</html>
